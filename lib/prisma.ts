@@ -1,12 +1,12 @@
-// Prisma 7 uses a different module structure.
-// The generated client is at @prisma/client after running `prisma generate`.
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const { PrismaClient } = require("@prisma/client");
+import { PrismaClient } from "@prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
 
-type PrismaClientType = InstanceType<typeof PrismaClient>;
-
-function createPrismaClient(): PrismaClientType {
+function createPrismaClient() {
+  const adapter = new PrismaPg({
+    connectionString: process.env.DATABASE_URL!,
+  });
   return new PrismaClient({
+    adapter,
     log:
       process.env.NODE_ENV === "development"
         ? ["query", "error", "warn"]
@@ -14,11 +14,13 @@ function createPrismaClient(): PrismaClientType {
   });
 }
 
+type PrismaClientInstance = ReturnType<typeof createPrismaClient>;
+
 const globalForPrisma = globalThis as unknown as {
-  prisma: PrismaClientType | undefined;
+  prisma: PrismaClientInstance | undefined;
 };
 
-export const prisma: PrismaClientType =
+export const prisma: PrismaClientInstance =
   globalForPrisma.prisma ?? createPrismaClient();
 
 if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
