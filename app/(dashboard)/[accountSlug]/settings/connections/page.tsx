@@ -42,7 +42,7 @@ export default async function ConnectionsPage({ params }: PageProps) {
   );
 
   const connectedSources = await prisma.dataSource.findMany({
-    where: { accountId: account.id },
+    where: { accountId: account.id, status: { not: "disconnected" } },
     select: { type: true, name: true, status: true, lastSyncedAt: true },
   });
 

@@ -72,25 +72,6 @@ export async function GET(req: Request) {
   const tokenData = await tokenResponse.json();
 
   // Create or update the data source record
-  const dataSource = await prisma.dataSource.upsert({
-    where: {
-      // Use a dummy unique field — we upsert by account + type in practice
-      id: "placeholder",
-    },
-    create: {
-      accountId: account.id,
-      type: "meta_ads",
-      name: "Meta Ads",
-      status: "active",
-      config: {},
-    },
-    update: {
-      status: "active",
-      updatedAt: new Date(),
-    },
-  });
-
-  // Actually, we need to findFirst then create/update properly
   const existingSource = await prisma.dataSource.findFirst({
     where: { accountId: account.id, type: "meta_ads" },
   });
